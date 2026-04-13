@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kraken JJB">
+<meta name="theme-color" content="#08080F">
+<title>Kraken JJB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#08080F;--surf:#101020;--card:#16162C;--card2:#1C1C36;
+  --brd:rgba(255,255,255,.07);--brd2:rgba(255,255,255,.13);
+  --red:#C0392B;--gold:#E8B84B;--txt:#ECEAF5;--muted:#505070;--muted2:#8888AA;
+  --blue:#3B82F6;--green:#22C55E;--purple:#A855F7;--orange:#F97316;--teal:#14B8A6;
+  --fd:'Bebas Neue',system-ui;--fb:'DM Sans',system-ui;
+  --sai-top:env(safe-area-inset-top);--sai-bot:env(safe-area-inset-bottom);
+  --sai-left:env(safe-area-inset-left);--sai-right:env(safe-area-inset-right);
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:14px;overflow-x:hidden;-webkit-text-size-adjust:100%}
+input,select,button{font-family:var(--fb)}
+button{cursor:pointer;border:none;background:none}
+
+/* ─── KIMONO ICON SVG ─────────────────── */
+.ki{display:flex;align-items:center;justify-content:center}
+.ki svg{display:block}
+
+/* ─── SCREENS ─────────────────────────── */
+.scr{display:none;min-height:100vh;flex-direction:column}
+.scr.on{display:flex}
+
+/* ─── ONBOARDING ──────────────────────── */
+#s-ob{
+  background:var(--bg);
+  align-items:center;
+  justify-content:flex-start;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:max(24px,var(--sai-top)) 20px max(40px,var(--sai-bot));
+  min-height:100vh;
+  min-height:100dvh;
+}
+.ob-card{
+  background:var(--surf);border:1px solid var(--brd2);border-radius:22px;
+  padding:28px 22px 24px;width:100%;max-width:420px;
+  margin:auto;
+}
+.ob-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:24px}
+.ob-logo{width:68px;height:68px;background:var(--red);border-radius:18px;
+  display:flex;align-items:center;justify-content:center}
+.ob-logo svg{width:44px;height:44px}
+.ob-h{font-family:var(--fd);font-size:30px;letter-spacing:5px}
+.ob-h span{color:var(--gold)}
+.ob-sub{font-size:11px;color:var(--muted2);letter-spacing:1px}
+
+/* profile photo in onboarding */
+.ob-photo-ring{
+  width:80px;height:80px;border-radius:50%;border:2px dashed var(--brd2);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  position:relative;overflow:hidden;transition:border-color .2s;
+}
+.ob-photo-ring:hover{border-color:var(--red)}
+.ob-photo-ring img{width:100%;height:100%;object-fit:cover;display:none;border-radius:50%}
+.ob-photo-ring span{font-size:10px;color:var(--muted2);text-align:center;padding:4px;line-height:1.3}
+#ob-photo-inp{display:none}
+
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label{font-size:10px;color:var(--muted2);text-transform:uppercase;letter-spacing:1.4px;font-weight:500}
+.fld input,.fld select{background:var(--card);border:1px solid var(--brd2);color:var(--txt);
+  padding:10px 13px;border-radius:10px;font-size:13px;outline:none;transition:border-color .2s}
+.fld input::placeholder{color:var(--muted)}
+.fld input:focus,.fld select:focus{border-color:rgba(192,57,43,.7)}
+.fld select option{background:var(--card)}
+.ob-form{display:flex;flex-direction:column;gap:11px;margin-bottom:18px}
+.ob-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-cta{width:100%;padding:13px;border-radius:11px;background:var(--red);
+  color:#fff;font-size:14px;font-weight:500;transition:background .15s;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  position:relative;z-index:10;touch-action:manipulation}
+.ob-cta:hover{background:#a93226}
+.ob-cta:active{background:#a93226;transform:scale(.98)}
+.ob-back{text-align:center;margin-top:10px;font-size:11px;color:var(--muted);
+  cursor:pointer;text-decoration:underline;display:none}
+.ob-back:hover{color:var(--muted2)}
+
+/* ─── TUTORIAL ────────────────────────── */
+#s-tut{background:var(--bg);position:relative;overflow:hidden}
+.tut-slides{display:flex;width:400%;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.tut-slide{width:25%;min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:40px 28px;text-align:center}
+.tut-iw{width:76px;height:76px;border-radius:18px;margin:0 auto 24px;
+  display:flex;align-items:center;justify-content:center}
+.tut-iw svg{width:36px;height:36px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
+.tut-h{font-family:var(--fd);font-size:28px;letter-spacing:3px;margin-bottom:14px;color:#fff}
+.tut-b{font-size:13px;color:var(--muted2);line-height:1.75;max-width:300px;margin:0 auto}
+.tut-b strong{color:var(--txt);font-weight:500}
+.tut-dots{display:flex;gap:7px;justify-content:center;margin-top:28px}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--muted);transition:all .3s}
+.tdot.on{width:20px;border-radius:3px;background:var(--red)}
+.tut-nav{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.tbt{padding:9px 24px;border-radius:10px;font-size:12px;font-weight:500;
+  border:1px solid var(--brd2);background:transparent;color:var(--muted2);transition:all .15s}
+.tbt:hover{color:var(--txt);border-color:var(--red)}
+.tbt.p{background:var(--red);border-color:var(--red);color:#fff}
+.tbt.p:hover{background:#a93226}
+
+/* ─── TOPBAR ──────────────────────────── */
+#s-app{background:var(--bg)}
+.topbar{background:var(--surf);border-bottom:1px solid var(--brd);
+  padding:10px max(20px,var(--sai-right)) 10px max(20px,var(--sai-left));
+  display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;
+  padding-top:max(10px,var(--sai-top))}
+.k-logo{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.k-mark{width:30px;height:30px;background:var(--red);border-radius:7px;
+  display:flex;align-items:center;justify-content:center}
+.k-mark svg{width:20px;height:20px}
+.k-name{font-family:var(--fd);font-size:19px;letter-spacing:4px}
+.k-name span{color:var(--gold)}
+.topbar-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.t-avatar{width:34px;height:34px;border-radius:50%;border:2px solid var(--brd2);
+  display:flex;align-items:center;justify-content:center;font-family:var(--fd);
+  font-size:13px;cursor:pointer;overflow:hidden;flex-shrink:0;transition:border-color .2s}
+.t-avatar:hover{border-color:var(--red)}
+.t-avatar img{width:100%;height:100%;object-fit:cover;display:none}
+.t-edit-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--brd2);
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  color:var(--muted2);transition:all .15s}
+.t-edit-btn:hover{border-color:var(--red);color:var(--gold)}
+.t-edit-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ─── APP CONTENT ─────────────────────── */
+.app-content{padding:14px max(16px,var(--sai-right)) max(90px,calc(68px + var(--sai-bot))) max(16px,var(--sai-left));
+  display:flex;flex-direction:column;gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ─── HERO ────────────────────────────── */
+.hero{background:var(--surf);border:1px solid var(--brd);border-radius:14px;
+  padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.h-av{width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-size:20px;border:2px solid var(--gold);
+  overflow:hidden;cursor:pointer}
+.h-av img{width:100%;height:100%;object-fit:cover;display:none}
+.h-info{flex:1;min-width:0}
+.h-name{font-family:var(--fd);font-size:22px;letter-spacing:2px;color:#fff;line-height:1.1}
+.h-meta{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.mbadge{padding:2px 9px;border-radius:9px;border:1px solid var(--brd2);
+  font-size:9px;color:var(--muted2);display:flex;align-items:center;gap:4px}
+.bpip{width:6px;height:6px;border-radius:50%;display:inline-block}
+.h-stats{display:flex;flex-wrap:wrap}
+.hst{text-align:center;padding:0 14px;border-left:1px solid var(--brd)}
+.hst:first-child{border-left:none}
+.hst-v{font-family:var(--fd);font-size:32px;line-height:1;display:block}
+.hst-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px;white-space:nowrap}
+.hst-s{font-size:10px;margin-top:1px}
+
+/* ─── STAT CARDS ──────────────────────── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.scard{background:var(--card);border:1px solid var(--brd);border-radius:11px;
+  padding:12px 13px;display:flex;align-items:center;gap:10px}
+.scard-ic{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0}
+.scard-ic svg{width:16px;height:16px;fill:none;stroke-width:2;stroke-linecap:round}
+.scard-val{font-family:var(--fd);font-size:22px;line-height:1}
+.scard-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-top:1px}
+
+/* ─── CATEGORY CARDS ──────────────────── */
+.sec-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:2px;font-weight:500;margin-bottom:-4px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ccard{background:var(--card);border:1px solid var(--brd);border-radius:11px;
+  padding:12px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.ccard::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--c)}
+.ccard:active{transform:scale(.97)}
+.cc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.cc-ic{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.cc-trend{font-size:10px;font-weight:500}
+.tup{color:#22C55E}.tdn{color:#E74C3C}.tfl{color:var(--muted)}
+.cc-nm{font-size:9px;color:var(--muted2);text-transform:uppercase;letter-spacing:.7px;
+  margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-num{font-family:var(--fd);font-size:34px;color:#fff;line-height:1}
+.cc-den{font-size:10px;color:var(--muted)}
+.cc-bar{background:rgba(255,255,255,.06);border-radius:2px;height:3px;
+  overflow:hidden;margin:7px 0 4px}
+.cc-fill{height:100%;border-radius:2px;background:var(--c);
+  transition:width .8s cubic-bezier(.4,0,.2,1)}
+.cc-nv{font-size:9px;font-weight:500;color:var(--c)}
+
+/* ─── CHARTS ──────────────────────────── */
+.charts-2{display:grid;grid-template-columns:5fr 7fr;gap:10px}
+.panel{background:var(--card);border:1px solid var(--brd);border-radius:11px;padding:14px}
+.ph{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.ptitle{font-size:9px;color:var(--muted2);text-transform:uppercase;letter-spacing:1.5px;font-weight:500}
+.leg{display:flex;gap:9px;flex-wrap:wrap}
+.li{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--muted)}
+.ld{width:6px;height:6px;border-radius:1px;display:inline-block}
+.qbar-item{margin-bottom:8px}.qbar-item:last-child{margin-bottom:0}
+.qbar-lbl{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px}
+.qbar-lbl strong{color:var(--txt);font-weight:500}
+.qtracks{display:flex;flex-direction:column;gap:2px}
+.qtr{height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden}
+.qfill{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+
+/* ─── BOTTOM SHEET (edit scores) ─────── */
+.bs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .25s}
+.bs-overlay.on{opacity:1;pointer-events:all}
+.bs-sheet{position:fixed;left:0;right:0;bottom:0;background:var(--surf);
+  border-radius:20px 20px 0 0;border-top:1px solid var(--brd2);
+  padding:0 18px max(18px,var(--sai-bot));
+  z-index:81;transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+  max-height:92vh;overflow-y:auto}
+.bs-sheet.on{transform:translateY(0)}
+.bs-handle{width:36px;height:4px;border-radius:2px;background:var(--brd2);
+  margin:12px auto 16px}
+.bs-title{font-family:var(--fd);font-size:18px;letter-spacing:2px;margin-bottom:4px}
+.bs-sub{font-size:11px;color:var(--muted2);margin-bottom:18px}
+.bs-qtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+.bs-qtab{padding:5px 12px;border-radius:8px;border:1px solid var(--brd2);
+  background:transparent;color:var(--muted2);font-size:10px;font-weight:500;transition:all .15s}
+.bs-qtab.on{background:var(--red);border-color:var(--red);color:#fff}
+.bs-sliders{display:flex;flex-direction:column;gap:14px}
+.bs-sl{display:flex;flex-direction:column;gap:6px}
+.bs-sl-top{display:flex;justify-content:space-between;align-items:baseline}
+.bs-sl-name{font-size:11px;font-weight:500}
+.bs-sl-val{font-family:var(--fd);font-size:20px;line-height:1}
+input[type=range]{width:100%;height:4px;cursor:pointer;-webkit-appearance:none;
+  background:var(--brd2);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;
+  border-radius:50%;background:currentColor;cursor:pointer;transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
+.bs-nota-preview{display:flex;align-items:baseline;gap:6px;padding:14px 0 0;
+  border-top:1px solid var(--brd);margin-top:4px}
+.bs-nota-val{font-family:var(--fd);font-size:36px;color:var(--gold);line-height:1}
+.bs-nota-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.bs-actions{display:flex;gap:8px;margin-top:16px}
+.bs-btn{flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:500;
+  border:1px solid var(--brd2);background:transparent;color:var(--txt);transition:all .15s}
+.bs-btn:hover{border-color:var(--red)}
+.bs-btn.save{background:var(--red);border-color:var(--red);color:#fff}
+.bs-btn.save:hover{background:#a93226}
+
+/* ─── PROFILE MODAL ───────────────────── */
+.pm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:90;
+  opacity:0;pointer-events:none;transition:opacity .25s;display:flex;
+  align-items:flex-end;justify-content:center}
+.pm-overlay.on{opacity:1;pointer-events:all}
+.pm-sheet{background:var(--surf);border-radius:20px 20px 0 0;
+  border-top:1px solid var(--brd2);padding:0 20px max(20px,var(--sai-bot));
+  width:100%;max-width:500px;transform:translateY(100%);
+  transition:transform .32s cubic-bezier(.4,0,.2,1)}
+.pm-overlay.on .pm-sheet{transform:translateY(0)}
+.pm-handle{width:36px;height:4px;border-radius:2px;background:var(--brd2);
+  margin:12px auto 16px}
+.pm-title{font-family:var(--fd);font-size:18px;letter-spacing:2px;margin-bottom:16px}
+.pm-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:18px;
+  padding-bottom:16px;border-bottom:1px solid var(--brd)}
+.pm-avatar-big{width:64px;height:64px;border-radius:50%;border:2px solid var(--gold);
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-size:24px;flex-shrink:0}
+.pm-avatar-big img{width:100%;height:100%;object-fit:cover;display:none}
+.pm-change-photo{padding:7px 14px;border-radius:8px;border:1px solid var(--brd2);
+  background:transparent;color:var(--muted2);font-size:11px;font-weight:500;transition:all .15s}
+.pm-change-photo:hover{border-color:var(--red);color:var(--txt)}
+#pm-photo-inp{display:none}
+.pm-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.pm-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pm-save{width:100%;padding:12px;border-radius:10px;background:var(--red);
+  border:none;color:#fff;font-size:13px;font-weight:500;transition:background .15s}
+.pm-save:hover{background:#a93226}
+
+/* ─── TOAST ───────────────────────────── */
+#toast{position:fixed;bottom:max(90px,calc(68px + var(--sai-bot)));left:50%;
+  transform:translateX(-50%) translateY(40px);opacity:0;
+  background:#22C55E;color:#fff;padding:9px 20px;border-radius:10px;
+  font-size:12px;font-weight:500;z-index:200;transition:all .3s;white-space:nowrap}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.err{background:#E74C3C}
+
+/* ─── BOTTOM NAV ──────────────────────── */
+.bnav{position:fixed;bottom:0;left:0;right:0;
+  background:rgba(16,16,32,.97);backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);border-top:1px solid var(--brd);
+  padding:6px 0 max(8px,var(--sai-bot));z-index:50;
+  display:flex;justify-content:space-around;gap:2px}
+.bni{display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 12px;border-radius:10px;transition:all .15s;flex:1;max-width:100px;
+  -webkit-user-select:none;user-select:none}
+.bni:active{transform:scale(.9);background:rgba(192,57,43,.1)}
+.bni svg{width:20px;height:20px;stroke:var(--muted2);fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+.bni span{font-size:9px;color:var(--muted);font-weight:500;transition:color .15s}
+.bni.on svg{stroke:var(--red)}
+.bni.on span{color:var(--red)}
+
+
+
+/* ─── ANALYSIS MODAL ──────────────────── */
+.an-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:95;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+  display:flex;align-items:flex-end;justify-content:center}
+.an-overlay.on{opacity:1;pointer-events:all}
+.an-sheet{background:var(--surf);border-radius:22px 22px 0 0;
+  border-top:1px solid var(--brd2);width:100%;max-width:520px;
+  max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  transform:translateY(100%);transition:transform .38s cubic-bezier(.4,0,.2,1);
+  padding:0 0 max(24px,var(--sai-bot))}
+.an-overlay.on .an-sheet{transform:translateY(0)}
+.an-handle{width:36px;height:4px;border-radius:2px;background:var(--brd2);margin:12px auto 0}
+.an-hero{padding:22px 22px 16px;text-align:center;border-bottom:1px solid var(--brd)}
+.an-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(192,57,43,.13);
+  border:1px solid rgba(192,57,43,.3);border-radius:20px;padding:4px 14px;margin-bottom:14px}
+.an-badge-ic{font-size:14px}
+.an-badge-txt{font-size:10px;color:var(--red);font-weight:500;letter-spacing:.8px;text-transform:uppercase}
+.an-geral{font-family:var(--fd);font-size:64px;color:var(--gold);line-height:1;display:block}
+.an-nivel{font-family:var(--fd);font-size:16px;letter-spacing:2px;color:var(--muted2);margin-top:4px}
+.an-intro{font-size:12px;color:var(--muted2);line-height:1.7;max-width:340px;margin:12px auto 0}
+.an-intro strong{color:var(--txt)}
+.an-section{padding:16px 22px}
+.an-sec-title{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;
+  font-weight:500;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.an-sec-title::after{content:'';flex:1;height:1px;background:var(--brd)}
+.an-cat-row{display:flex;flex-direction:column;gap:10px}
+.an-cat{background:var(--card);border:1px solid var(--brd);border-radius:12px;
+  padding:13px 14px;position:relative;overflow:hidden}
+.an-cat::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--cc)}
+.an-cat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.an-cat-name{font-size:11px;font-weight:500;color:var(--txt)}
+.an-cat-num{font-family:var(--fd);font-size:24px;color:var(--cc);line-height:1}
+.an-cat-bar-wrap{background:rgba(255,255,255,.05);border-radius:3px;height:4px;overflow:hidden;margin-bottom:7px}
+.an-cat-bar{height:100%;border-radius:3px;background:var(--cc);transition:width 1s cubic-bezier(.4,0,.2,1)}
+.an-cat-insight{font-size:10px;color:var(--muted2);line-height:1.6}
+.an-cat-insight strong{color:var(--txt);font-weight:500}
+.an-insight-box{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:14px}
+.an-insight-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--brd)}
+.an-insight-row:last-child{border-bottom:none;padding-bottom:0}
+.an-insight-row:first-child{padding-top:0}
+.an-insight-ic{font-size:18px;flex-shrink:0;margin-top:1px}
+.an-insight-body{font-size:11px;color:var(--muted2);line-height:1.65}
+.an-insight-body strong{color:var(--txt);font-weight:500}
+.an-close{width:calc(100% - 44px);margin:4px 22px 0;padding:13px;border-radius:11px;
+  background:var(--red);border:none;color:#fff;font-size:13px;font-weight:500;transition:background .15s}
+.an-close:hover{background:#a93226}
+
+/* ─── ANIMATIONS ──────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+
+/* ─── RESPONSIVE ──────────────────────── */
+@media(max-width:600px){
+  .charts-2{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .cat-grid{grid-template-columns:1fr 1fr}
+  .h-stats{width:100%;padding-top:12px;margin-top:6px;border-top:1px solid var(--brd)}
+  .hst{border-left:none;padding:0}
+  .hst:not(:first-child){border-left:1px solid var(--brd);padding-left:12px}
+}
+@media(max-width:380px){
+  .cat-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .cc-num{font-size:28px}
+  .ob-row{grid-template-columns:1fr}
+}
+@media(hover:none){
+  .ccard:hover{transform:none;border-color:var(--brd)}
+}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- ═══ ONBOARDING ═══════════════════════════════════ -->
+<div id="s-ob" class="scr on">
+  <div class="ob-card">
+    <div class="ob-brand">
+      <div class="ob-logo ki">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 14L24 6L40 14V42H8V14Z" fill="white" opacity=".95"/>
+          <path d="M24 6L11 19L24 26" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 6L37 19L24 26" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="8" y="30" width="32" height="5" rx="1.5" fill="#C0392B" opacity=".5"/>
+          <rect x="20" y="27" width="8" height="9" rx="1.5" fill="#C0392B" opacity=".6"/>
+          <rect x="21.5" y="28.5" width="5" height="6" rx="1" fill="white" opacity=".65"/>
+        </svg>
+      </div>
+      <div class="ob-h">KRA<span>KEN</span></div>
+      <div class="ob-sub">Sistema de Avaliação · Jiu Jitsu</div>
+    </div>
+
+    <!-- profile photo upload -->
+    <div style="display:flex;justify-content:center;margin-bottom:16px">
+      <div class="ob-photo-ring" onclick="document.getElementById('ob-photo-inp').click()" id="ob-photo-ring">
+        <img id="ob-photo-img" alt="foto">
+        <span id="ob-photo-lbl">+ Foto<br>opcional</span>
+      </div>
+      <input type="file" id="ob-photo-inp" accept="image/*" onchange="obPhotoChange(this)">
+    </div>
+
+    <div class="ob-form">
+      <div class="fld"><label>Nome completo</label>
+        <input type="text" id="ob-name" placeholder="Ex: João Silva" autocomplete="name">
+      </div>
+      <div class="ob-row">
+        <div class="fld"><label>Faixa</label>
+          <select id="ob-belt"><option>Branca</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option></select>
+        </div>
+        <div class="fld"><label>Grau</label>
+          <select id="ob-grau"><option value="0">Sem grau</option><option value="1">1º grau</option><option value="2">2º grau</option><option value="3">3º grau</option><option value="4">4º grau</option></select>
+        </div>
+      </div>
+      <div class="ob-row">
+        <div class="fld"><label>Academia</label><input type="text" id="ob-acad" placeholder="Nome da academia"></div>
+        <div class="fld"><label>Idade</label><input type="number" id="ob-age" placeholder="Ex: 28" min="5" max="90"></div>
+      </div>
+    </div>
+    <button class="ob-cta" id="ob-cta">Entrar no sistema</button>
+    <div class="ob-back" id="ob-back" onclick="obBack()">Já tenho cadastro — entrar</div>
+  </div>
+</div>
+
+<!-- ═══ TUTORIAL ════════════════════════════════════ -->
+<div id="s-tut" class="scr">
+  <div class="tut-slides" id="tut-slides">
+    <div class="tut-slide">
+      <div class="tut-iw" style="background:rgba(192,57,43,.18);color:var(--red)">
+        <svg viewBox="0 0 48 48"><path d="M8 14L24 6L40 14V42H8V14Z" fill="currentColor" opacity=".9"/><path d="M24 6L11 19L24 26" stroke="rgba(8,8,15,.8)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 6L37 19L24 26" stroke="rgba(8,8,15,.8)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="30" width="32" height="5" rx="1.5" fill="rgba(8,8,15,.5)"/></svg>
+      </div>
+      <div class="tut-h">BEM-VINDO AO KRAKEN</div>
+      <p class="tut-b">O <strong>Kraken</strong> é sua ferramenta de auto avaliação no Jiu Jitsu. Mapeie suas forças, descubra lacunas e acompanhe sua evolução trimestre a trimestre.</p>
+      <div class="tut-dots" id="td1"></div>
+      <div class="tut-nav">
+        <button class="tbt" onclick="skipTut()">Pular</button>
+        <button class="tbt p" onclick="nextTut()">Próximo →</button>
+      </div>
+    </div>
+    <div class="tut-slide">
+      <div class="tut-iw" style="background:rgba(232,184,75,.18);color:var(--gold)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <div class="tut-h">POR QUE SE AUTOAVALIAR?</div>
+      <p class="tut-b">O maior adversário é a <strong>falta de consciência técnica</strong>. Saber onde você está em cada fundamento é o primeiro passo para chegar onde quer ser.<br><br>Sem mapa, você treina sem direção.</p>
+      <div class="tut-dots" id="td2"></div>
+      <div class="tut-nav">
+        <button class="tbt" onclick="prevTut()">← Voltar</button>
+        <button class="tbt p" onclick="nextTut()">Próximo →</button>
+      </div>
+    </div>
+    <div class="tut-slide">
+      <div class="tut-iw" style="background:rgba(59,130,246,.18);color:var(--blue)">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="tut-h">COMO FUNCIONA</div>
+      <p class="tut-b">Avalie <strong>6 categorias</strong> de 0 a 100:<br><br><strong>Postura · Passagem · Finalizações · Raspagens · Domínio · Físico & Mental</strong><br><br>A <strong>nota geral</strong> é a média das categorias avaliadas.</p>
+      <div class="tut-dots" id="td3"></div>
+      <div class="tut-nav">
+        <button class="tbt" onclick="prevTut()">← Voltar</button>
+        <button class="tbt p" onclick="nextTut()">Próximo →</button>
+      </div>
+    </div>
+    <div class="tut-slide">
+      <div class="tut-iw" style="background:rgba(34,197,94,.18);color:var(--green)">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="tut-h">PRONTO PARA COMEÇAR</div>
+      <p class="tut-b">Avalie <strong>trimestralmente</strong> e veja sua evolução nos gráficos em tempo real.<br><br>O app vai te guiar com um tour interativo logo após entrar. Seja honesto — o Kraken é seu espelho técnico.</p>
+      <div class="tut-dots" id="td4"></div>
+      <div class="tut-nav">
+        <button class="tbt" onclick="prevTut()">← Voltar</button>
+        <button class="tbt p" onclick="finishTut()">Entrar no app ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ══════════════════════════════════════════ -->
+<div id="s-app" class="scr">
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar">
+    <div class="k-logo">
+      <div class="k-mark ki">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M8 14L24 6L40 14V42H8V14Z" fill="white" opacity=".9"/>
+          <path d="M24 6L11 19L24 26" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 6L37 19L24 26" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="8" y="30" width="32" height="5" rx="1.5" fill="#C0392B" opacity=".5"/>
+          <rect x="20" y="27" width="8" height="9" rx="1.5" fill="#C0392B" opacity=".6"/>
+          <rect x="21.5" y="28.5" width="5" height="6" rx="1" fill="white" opacity=".6"/>
+        </svg>
+      </div>
+      <span class="k-name">KRA<span>KEN</span></span>
+    </div>
+    <div class="topbar-r">
+      <button class="t-edit-btn" onclick="openProfile()" title="Editar perfil" id="t-edit-btn">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <div class="t-avatar" id="t-avatar" onclick="openProfile()">
+        <img id="t-av-img" alt="">
+        <span id="t-av-ini"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="app-content" id="app-content">
+    <div class="hero" id="d-hero"></div>
+    <div class="stat-row" id="d-stats"></div>
+    <div class="sec-lbl">Categorias técnicas — toque para avaliar</div>
+    <div class="cat-grid" id="d-cats"></div>
+    <div class="charts-2" id="d-charts">
+      <div class="panel">
+        <div class="ph">
+          <span class="ptitle">Radar técnico</span>
+          <span id="d-nv" style="font-size:10px;font-weight:500;color:var(--gold)"></span>
+        </div>
+        <div style="position:relative;height:190px">
+          <canvas id="radarC" role="img" aria-label="Radar técnico das categorias">Radar.</canvas>
+        </div>
+      </div>
+      <div class="panel" id="d-qb-panel">
+        <div class="ph">
+          <span class="ptitle">Evolução trimestral</span>
+          <div class="leg">
+            <span class="li"><span class="ld" style="background:#3B82F6"></span>Q1</span>
+            <span class="li"><span class="ld" style="background:#22C55E"></span>Q2</span>
+            <span class="li"><span class="ld" style="background:#E8B84B"></span>Q3</span>
+            <span class="li"><span class="ld" style="background:#C0392B"></span>Q4</span>
+          </div>
+        </div>
+        <div id="d-qb"></div>
+      </div>
+    </div>
+    <div class="panel" id="d-line-panel">
+      <div class="ph"><span class="ptitle">Progressão por categoria</span></div>
+      <div style="position:relative;height:180px">
+        <canvas id="lineC" role="img" aria-label="Progressão por categoria">Linha.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bnav">
+    <button class="bni on" id="bn-dash" onclick="setNav('dash')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="bni" id="bn-prof" onclick="openProfile();setNav('prof')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Perfil</span>
+    </button>
+  </nav>
+
+</div><!-- /s-app -->
+
+<!-- ═══ BOTTOM SHEET — edit scores ══════════════════ -->
+<div class="bs-overlay" id="bs-overlay" onclick="closeSheet()"></div>
+<div class="bs-sheet" id="bs-sheet">
+  <div class="bs-handle"></div>
+  <div class="bs-title" id="bs-title"></div>
+  <div class="bs-sub" id="bs-sub"></div>
+  <div class="bs-qtabs" id="bs-qtabs"></div>
+  <div class="bs-sliders" id="bs-sliders"></div>
+  <div class="bs-nota-preview">
+    <span class="bs-nota-val" id="bs-nota">0</span>
+    <span class="bs-nota-lbl">Nota do trimestre</span>
+  </div>
+  <div class="bs-actions">
+    <button class="bs-btn" onclick="closeSheet()">Cancelar</button>
+    <button class="bs-btn save" onclick="saveSheet()">Salvar ✓</button>
+  </div>
+</div>
+
+<!-- ═══ PROFILE MODAL ════════════════════════════════ -->
+<div class="pm-overlay" id="pm-overlay" onclick="pmOverlayClick(event)">
+  <div class="pm-sheet" id="pm-sheet">
+    <div class="pm-handle"></div>
+    <div class="pm-title">Meu Perfil</div>
+    <div class="pm-photo-row">
+      <div class="pm-avatar-big" id="pm-av">
+        <img id="pm-av-img" alt="">
+        <span id="pm-av-ini"></span>
+      </div>
+      <div>
+        <button class="pm-change-photo" onclick="document.getElementById('pm-photo-inp').click()">Trocar foto</button>
+        <input type="file" id="pm-photo-inp" accept="image/*" onchange="pmPhotoChange(this)">
+        <div style="font-size:10px;color:var(--muted);margin-top:5px">JPG, PNG ou WebP</div>
+      </div>
+    </div>
+    <div class="pm-fields">
+      <div class="fld"><label>Nome completo</label><input type="text" id="pm-name"></div>
+      <div class="pm-row">
+        <div class="fld"><label>Faixa</label>
+          <select id="pm-belt"><option>Branca</option><option>Azul</option><option>Roxa</option><option>Marrom</option><option>Preta</option></select>
+        </div>
+        <div class="fld"><label>Grau</label>
+          <select id="pm-grau"><option value="0">Sem grau</option><option value="1">1º grau</option><option value="2">2º grau</option><option value="3">3º grau</option><option value="4">4º grau</option></select>
+        </div>
+      </div>
+      <div class="pm-row">
+        <div class="fld"><label>Academia</label><input type="text" id="pm-acad" placeholder="Nome da academia"></div>
+        <div class="fld"><label>Idade</label><input type="number" id="pm-age" placeholder="Ex: 28" min="5" max="90"></div>
+      </div>
+    </div>
+    <button class="pm-save" onclick="saveProfile()">Salvar alterações</button>
+  </div>
+</div>
+
+
+
+<!-- ═══ ANALYSIS MODAL ════════════════════════════════ -->
+<div class="an-overlay" id="an-overlay" onclick="anOverlayClick(event)">
+  <div class="an-sheet" id="an-sheet">
+    <div class="an-handle"></div>
+    <div id="an-content"></div>
+    <button class="an-close" onclick="closeAnalysis()">Entendi, vamos treinar! 💪</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   STORAGE & DATA
+═══════════════════════════════════════════════ */
+const SK='kraken_v5',SK_PHOTO='kraken_photo_v1',TUT_KEY='kraken_tut_seen';
+const CATS=[
+  {key:'postura', label:'Postura & Controle',short:'Postura', c:'#3B82F6'},
+  {key:'passagem',label:'Passagem de Guarda',short:'Passagem',c:'#F97316'},
+  {key:'finais',  label:'Finalizações',      short:'Finais',  c:'#C0392B'},
+  {key:'rasps',   label:'Raspagens',         short:'Rasps',   c:'#22C55E'},
+  {key:'dominio', label:'Domínio',           short:'Domínio', c:'#A855F7'},
+  {key:'fisico',  label:'Físico & Mental',   short:'Físico',  c:'#14B8A6'},
+];
+const BC={Branca:'#DDDDE0',Azul:'#3B82F6',Roxa:'#A855F7',Marrom:'#92400E',Preta:'#374151'};
+const BT={Branca:'#111',Azul:'#fff',Roxa:'#fff',Marrom:'#fff',Preta:'#fff'};
+const QCOLS=['#3B82F6','#22C55E','#E8B84B','#C0392B'];
+
+function mkS(){const o={};CATS.forEach(c=>o[c.key]={q:[0,0,0,0]});return o;}
+function defStudent(n,b,g,a,age,photo=''){
+  return{id:Date.now()+(Math.random()*999|0),name:n,belt:b,grau:+g,academy:a,age:age,photo,scores:mkS()};
+}
+/* ─── SAFE STORAGE (funciona mesmo sem localStorage) ─── */
+const _mem={};
+const LS={
+  get(k){try{return localStorage.getItem(k);}catch(e){return _mem[k]??null;}},
+  set(k,v){try{localStorage.setItem(k,v);}catch(e){}; _mem[k]=String(v);},
+  del(k){try{localStorage.removeItem(k);}catch(e){}; delete _mem[k];}
+};
+
+function load(){try{const d=JSON.parse(LS.get(SK));return Array.isArray(d)&&d.length?d:null;}catch(e){return null;}}
+function save(){LS.set(SK,JSON.stringify(students));}
+
+let students=load()||[];
+let cid=students[0]?.id||null;
+let radChart=null,lineChart=null;
+let bsEdits={},bsQtab=0;
+let obPhotoData='';
+
+/* ═══════════════════════════════════════════════
+   MATH HELPERS
+═══════════════════════════════════════════════ */
+const ravg=a=>Math.round(a.reduce((s,v)=>s+v,0)/a.length);
+function bq(s){let b=0,bq=0;for(let i=0;i<4;i++){const sm=CATS.reduce((t,c)=>t+s.scores[c.key].q[i],0);if(sm>b){b=sm;bq=i;}}return bq;}
+function evCats(s){const q=bq(s);return CATS.filter(c=>s.scores[c.key].q[q]>0);}
+function evCount(s){return CATS.filter(c=>s.scores[c.key].q.some(v=>v>0)).length;}
+function geral(s){
+  const q=bq(s);
+  const filled=CATS.map(c=>s.scores[c.key].q[q]).filter(v=>v>0);
+  return filled.length?Math.round(filled.reduce((a,b)=>a+b,0)/filled.length):0;
+}
+function geralQ(s,qi){
+  const filled=CATS.map(c=>s.scores[c.key].q[qi]).filter(v=>v>0);
+  return filled.length?Math.round(filled.reduce((a,b)=>a+b,0)/filled.length):0;
+}
+function hasData(s){return CATS.some(c=>s.scores[c.key].q.some(v=>v>0));}
+function nivel(n){if(n>=90)return'★ Elite';if(n>=75)return'● Avançado';if(n>=55)return'◆ Intermediário';if(n>=30)return'▲ Básico';return'○ Iniciante';}
+function trendV(q){const d=q[3]-q[0];if(d>0)return['+'+d,'tup'];if(d<0)return[''+d,'tdn'];return['—','tfl'];}
+function inits(n){return n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function cur(){return students.find(s=>s.id===cid)||students[0]||null;}
+
+/* ═══════════════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════════════ */
+function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on');}
+
+/* ═══════════════════════════════════════════════
+   ONBOARDING
+═══════════════════════════════════════════════ */
+function initOb(){
+  if(students.length) document.getElementById('ob-back').style.display='block';
+  const btn=document.getElementById('ob-cta');
+  let fired=false;
+  function doSubmit(e){
+    e.preventDefault();
+    if(fired)return; fired=true;
+    setTimeout(()=>{fired=false;},800);
+    obSubmit();
+  }
+  btn.addEventListener('touchend', doSubmit, {passive:false});
+  btn.addEventListener('click', doSubmit);
+}
+function obPhotoChange(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    obPhotoData=e.target.result;
+    const img=document.getElementById('ob-photo-img');
+    const lbl=document.getElementById('ob-photo-lbl');
+    img.src=obPhotoData; img.style.display='block'; lbl.style.display='none';
+    document.getElementById('ob-photo-ring').style.borderStyle='solid';
+    document.getElementById('ob-photo-ring').style.borderColor='var(--gold)';
+  };
+  r.readAsDataURL(f);
+}
+function obSubmit(){
+  const n=document.getElementById('ob-name').value.trim();
+  if(!n){document.getElementById('ob-name').focus();return;}
+  const s=defStudent(n,document.getElementById('ob-belt').value,
+    document.getElementById('ob-grau').value,
+    document.getElementById('ob-acad').value.trim(),
+    document.getElementById('ob-age').value, obPhotoData);
+  students.push(s); cid=s.id; save();
+  showTutorial();
+}
+function obBack(){if(students.length){cid=students[0].id;if(!LS.get(TUT_KEY)){showTutorial();}else{LS.set('kraken_seen','1');enterApp();}}}
+
+/* ═══════════════════════════════════════════════
+   TUTORIAL SLIDES
+═══════════════════════════════════════════════ */
+let tutPg=0;const TUT_N=4;
+function buildTutDots(){
+  ['td1','td2','td3','td4'].forEach((id,si)=>{
+    const el=document.getElementById(id);if(!el)return;
+    el.innerHTML='';
+    for(let i=0;i<TUT_N;i++){const d=document.createElement('div');d.className='tdot'+(i===si?' on':'');el.appendChild(d);}
+  });
+  updateTutDots();
+}
+function updateTutDots(){document.querySelectorAll('.tdot').forEach((d,i)=>{const si=Math.floor(i/TUT_N);const di=i%TUT_N;d.classList.toggle('on',di===tutPg);});}
+function showTutorial(){tutPg=0;buildTutDots();document.getElementById('tut-slides').style.transform='translateX(0)';showScr('tut');}
+function nextTut(){if(tutPg<TUT_N-1){tutPg++;document.getElementById('tut-slides').style.transform=`translateX(-${tutPg*25}%)`;updateTutDots();}}
+function prevTut(){if(tutPg>0){tutPg--;document.getElementById('tut-slides').style.transform=`translateX(-${tutPg*25}%)`;updateTutDots();}}
+function skipTut(){LS.set(TUT_KEY,'1');enterApp();}
+function finishTut(){LS.set(TUT_KEY,'1');enterApp();}
+
+/* ═══════════════════════════════════════════════
+   APP ENTRY
+═══════════════════════════════════════════════ */
+function enterApp(){
+  LS.set('kraken_seen','1');
+  showScr('app');
+  renderAll();
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — TOPBAR AVATAR
+═══════════════════════════════════════════════ */
+function renderAvatar(){
+  const s=cur();if(!s)return;
+  const bc=BC[s.belt]||'#888',tc=BT[s.belt]||'#fff';
+  const av=document.getElementById('t-avatar');
+  av.style.background=bc; av.style.color=tc;
+  const img=document.getElementById('t-av-img');
+  const ini=document.getElementById('t-av-ini');
+  if(s.photo){img.src=s.photo;img.style.display='block';ini.style.display='none';}
+  else{img.style.display='none';ini.style.display='';ini.textContent=inits(s.name);}
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — HERO
+═══════════════════════════════════════════════ */
+function renderHero(){
+  const s=cur();if(!s)return;
+  const bc=BC[s.belt]||'#888',tc=BT[s.belt]||'#fff';
+  const active=hasData(s),g=geral(s),qi=bq(s),ev=evCats(s);
+  let bestC=null,worstC=null;
+  if(ev.length){
+    bestC=ev.reduce((a,c)=>s.scores[c.key].q[qi]>s.scores[a.key].q[qi]?c:a,ev[0]);
+    worstC=ev.reduce((a,c)=>s.scores[c.key].q[qi]<s.scores[a.key].q[qi]?c:a,ev[0]);
+  }
+  const gHTML=active?`<span class="hst-v" style="color:var(--gold)">${g}</span>`
+    :`<span class="hst-v" style="color:var(--muted);font-size:20px">—</span>`;
+  const mHTML=bestC?`<span class="hst-v" style="font-size:24px;color:${bestC.c}">${s.scores[bestC.key].q[qi]}</span><div class="hst-l">Melhor</div><div class="hst-s" style="color:${bestC.c}">${bestC.short}</div>`
+    :`<span class="hst-v" style="font-size:17px;color:var(--muted)">--</span><div class="hst-l">Melhor</div><div class="hst-s" style="color:var(--muted)">Sem dados</div>`;
+  const wHTML=worstC&&ev.length>1?`<span class="hst-v" style="font-size:24px;color:#E74C3C">${s.scores[worstC.key].q[qi]}</span><div class="hst-l">A melhorar</div><div class="hst-s" style="color:#E74C3C">${worstC.short}</div>`
+    :`<span class="hst-v" style="font-size:17px;color:var(--muted)">--</span><div class="hst-l">A melhorar</div><div class="hst-s" style="color:var(--muted)">Sem dados</div>`;
+
+  let avHTML='';
+  if(s.photo){avHTML=`<div class="h-av" style="border-color:${bc};" onclick="openProfile()"><img src="${s.photo}" alt="" style="display:block"></div>`;}
+  else{avHTML=`<div class="h-av" style="background:${bc};color:${tc}" onclick="openProfile()">${inits(s.name)}</div>`;}
+
+  document.getElementById('d-hero').innerHTML=`
+    ${avHTML}
+    <div class="h-info">
+      <div class="h-name">${s.name}</div>
+      <div class="h-meta">
+        <div class="mbadge"><span class="bpip" style="background:${bc}"></span>Faixa ${s.belt}${s.grau?` · ${s.grau}º`:''}</div>
+        ${s.academy?`<div class="mbadge">${s.academy}</div>`:''}
+        ${s.age?`<div class="mbadge">${s.age} anos</div>`:''}
+        <div class="mbadge" style="color:${active?'var(--gold)':'var(--muted)'};border-color:rgba(232,184,75,.2)">${active?nivel(g):'Sem avaliação'}</div>
+      </div>
+    </div>
+    <div class="h-stats">
+      <div class="hst">${gHTML}<div class="hst-l">Nota geral</div></div>
+      <div class="hst">${mHTML}</div>
+      <div class="hst">${wHTML}</div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — STAT CARDS
+═══════════════════════════════════════════════ */
+function renderStats(){
+  const s=cur();if(!s)return;
+  const active=hasData(s),qi=bq(s),ev=evCats(s),ec=evCount(s);
+  const ab50=active?ev.filter(c=>s.scores[c.key].q[qi]>=50).length:0;
+  const maxC=ev.length?ev.reduce((a,c)=>s.scores[c.key].q[qi]>s.scores[a.key].q[qi]?c:a,ev[0]):null;
+  let msg='',mc='var(--muted)';
+  if(!active){msg='Inicie sua avaliação';mc='var(--muted)';}
+  else if(ec===1){msg='Complete mais cats.';mc='#F59E0B';}
+  else if(ec>=3){msg='Análise consistente';mc='#22C55E';}
+  else{msg='Continue avaliando';mc='#3B82F6';}
+  document.getElementById('d-stats').innerHTML=`
+    <div class="scard">
+      <div class="scard-ic" style="background:rgba(232,184,75,.15)">
+        <svg viewBox="0 0 24 24" stroke="#E8B84B" fill="none" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div><div class="scard-val">${active?ab50+'<span style="font-size:11px;color:var(--muted)"> /6</span>':'<span style="font-size:14px;color:var(--muted)">—</span>'}</div><div class="scard-lbl">Acima de 50</div></div>
+    </div>
+    <div class="scard">
+      <div class="scard-ic" style="background:${maxC?maxC.c+'22':'rgba(255,255,255,.04)'}">
+        <svg viewBox="0 0 24 24" stroke="${maxC?maxC.c:'#555577'}" fill="none" stroke-width="2" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div><div class="scard-val" style="color:${maxC?maxC.c:'var(--muted)'}">${maxC?s.scores[maxC.key].q[qi]:'<span style="font-size:14px">—</span>'}</div><div class="scard-lbl">${maxC?maxC.short:'Melhor cat.'}</div></div>
+    </div>
+    <div class="scard">
+      <div class="scard-ic" style="background:${mc}18">
+        <svg viewBox="0 0 24 24" stroke="${mc}" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div><div class="scard-val" style="font-size:13px;color:${mc};font-family:var(--fb);font-weight:500">${msg}</div><div class="scard-lbl">${ec}/6 categorias</div></div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — CATEGORY CARDS
+═══════════════════════════════════════════════ */
+function renderCats(){
+  const s=cur();if(!s)return;
+  const qi=bq(s),active=hasData(s),ec=evCount(s);
+  let banner='';
+  if(!active){
+    banner=`<div style="grid-column:1/-1;background:var(--surf);border:1px dashed rgba(232,184,75,.3);border-radius:11px;padding:14px 16px;text-align:center;animation:fadeUp .4s ease">
+      <div style="font-size:12px;color:var(--gold);font-weight:500;margin-bottom:3px">Você ainda não iniciou sua avaliação</div>
+      <div style="font-size:10px;color:var(--muted2)">Toque em uma categoria para começar.</div>
+    </div>`;
+  } else if(ec<6){
+    banner=`<div style="grid-column:1/-1;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.12);border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:8px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div style="font-size:10px;color:var(--muted2)">${ec===1?'<strong style="color:#3B82F6">Complete mais categorias</strong> para análise precisa.':'<strong style="color:#22C55E">Ficando consistente!</strong> Continue as demais.'}</div>
+    </div>`;
+  }
+  document.getElementById('d-cats').innerHTML=banner+CATS.map(c=>{
+    const q=s.scores[c.key].q,a=q[qi],[tv,tc]=trendV(q),empty=a===0;
+    return`<div class="ccard" style="--c:${empty?'var(--muted)':c.c};opacity:${empty?.72:1}" onclick="openSheet('${c.key}')">
+      <div class="cc-top">
+        <div class="cc-ic" style="background:${empty?'rgba(255,255,255,.04)':c.c+'22'}">
+          <svg viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="8" fill="${empty?'transparent':c.c+'22'}" stroke="${empty?'#505070':c.c}" stroke-width="2"/></svg>
+        </div>
+        <span class="cc-trend ${tc}">${tv}</span>
+      </div>
+      <div class="cc-nm">${c.label}</div>
+      <div style="display:flex;align-items:baseline;gap:2px">
+        <span class="cc-num" style="${empty?'color:var(--muted)':''}">${empty?'—':a}</span>
+        ${empty?'':'<span class="cc-den">/100</span>'}
+      </div>
+      <div class="cc-bar"><div class="cc-fill" style="width:${a}%"></div></div>
+      <div class="cc-nv">${empty?'Avaliar agora':nivel(a)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — QBARS
+═══════════════════════════════════════════════ */
+function renderQBars(){
+  const s=cur();if(!s)return;
+  document.getElementById('d-qb').innerHTML=CATS.map(c=>{
+    const qs=s.scores[c.key].q;
+    return`<div class="qbar-item">
+      <div class="qbar-lbl"><strong>${c.short}</strong><span style="color:var(--muted)">${qs.join(' · ')}</span></div>
+      <div class="qtracks">${qs.map((v,i)=>`<div class="qtr"><div class="qfill" style="width:${v}%;background:${QCOLS[i]}"></div></div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER — CHARTS
+═══════════════════════════════════════════════ */
+function renderRadar(){
+  const s=cur();if(!s)return;
+  const data=CATS.map(c=>s.scores[c.key].q[bq(s)]);
+  if(radChart){radChart.data.datasets[0].data=data;radChart.update('active');return;}
+  radChart=new Chart(document.getElementById('radarC'),{
+    type:'radar',
+    data:{labels:CATS.map(c=>c.short),datasets:[{data,backgroundColor:'rgba(192,57,43,.15)',borderColor:'#C0392B',borderWidth:1.5,pointBackgroundColor:'#E8B84B',pointBorderColor:'#E8B84B',pointRadius:3,pointHoverRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:100,ticks:{stepSize:25,color:'#33335A',backdropColor:'transparent',font:{size:9}},
+        grid:{color:'rgba(255,255,255,.05)'},angleLines:{color:'rgba(255,255,255,.05)'},
+        pointLabels:{color:'#6666AA',font:{size:9}}}}}
+  });
+}
+function renderLine(){
+  const s=cur();if(!s)return;
+  const ds=CATS.map(c=>({label:c.short,data:s.scores[c.key].q,borderColor:c.c,backgroundColor:c.c+'18',borderWidth:1.5,pointRadius:3,fill:false,tension:.38}));
+  if(lineChart){lineChart.data.datasets.forEach((d,i)=>{d.data=[...ds[i].data];});lineChart.update('active');return;}
+  lineChart=new Chart(document.getElementById('lineC'),{
+    type:'line',data:{labels:['Q1','Q2','Q3','Q4'],datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#44446A',font:{size:9}},grid:{color:'rgba(255,255,255,.03)'}},
+        y:{min:0,max:100,ticks:{stepSize:25,color:'#44446A',font:{size:9}},grid:{color:'rgba(255,255,255,.03)'}}}}
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════════════ */
+function renderAll(){
+  renderAvatar();renderHero();renderStats();renderCats();renderQBars();renderRadar();renderLine();
+  const s=cur();
+  if(s){const g=geral(s);const el=document.getElementById('d-nv');if(el)el.textContent=hasData(s)?nivel(g):'';}
+}
+
+/* ═══════════════════════════════════════════════
+   BOTTOM SHEET — EDIT SCORES
+═══════════════════════════════════════════════ */
+let bsCatKey=null;
+function openSheet(key){
+  bsCatKey=key; bsEdits={}; bsQtab=0;
+  const s=cur();if(!s)return;
+  const cat=CATS.find(c=>c.key===key);
+  document.getElementById('bs-title').textContent=cat.label;
+  document.getElementById('bs-sub').textContent='Avalie sua performance nesta categoria';
+  renderBsQtabs(); renderBsSliders();
+  document.getElementById('bs-overlay').classList.add('on');
+  document.getElementById('bs-sheet').classList.add('on');
+}
+function closeSheet(){
+  document.getElementById('bs-overlay').classList.remove('on');
+  document.getElementById('bs-sheet').classList.remove('on');
+  bsEdits={}; bsCatKey=null;
+}
+function renderBsQtabs(){
+  const tabs=['Q1 — Jan/Mar','Q2 — Abr/Jun','Q3 — Jul/Set','Q4 — Out/Dez'];
+  document.getElementById('bs-qtabs').innerHTML=tabs.map((t,i)=>
+    `<button class="bs-qtab${i===bsQtab?' on':''}" onclick="setBsQ(${i})">${t}</button>`
+  ).join('');
+}
+function setBsQ(i){bsQtab=i;bsEdits={};renderBsQtabs();renderBsSliders();}
+function renderBsSliders(){
+  const s=cur();if(!s)return;
+  const cat=CATS.find(c=>c.key===bsCatKey);
+  // Show current cat slider + all 6 for context
+  const v=bsEdits[bsCatKey]!==undefined?bsEdits[bsCatKey]:s.scores[bsCatKey].q[bsQtab];
+  document.getElementById('bs-sliders').innerHTML=`
+    <div class="bs-sl">
+      <div class="bs-sl-top">
+        <span class="bs-sl-name" style="color:${cat.c}">${cat.label}</span>
+        <span class="bs-sl-val" style="color:${cat.c}" id="bs-slv">${v}</span>
+      </div>
+      <input type="range" min="0" max="100" step="1" value="${v}" style="color:${cat.c};accent-color:${cat.c}"
+        oninput="bsLive(+this.value)">
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:2px">
+        <span>0 — Iniciante</span><span>50 — Intermediário</span><span>100 — Elite</span>
+      </div>
+    </div>`;
+  updateBsNota();
+}
+function bsLive(v){
+  bsEdits[bsCatKey]=v;
+  const el=document.getElementById('bs-slv');
+  if(el)el.textContent=v;
+  updateBsNota();
+}
+function updateBsNota(){
+  const s=cur();if(!s)return;
+  const vals=CATS.map(c=>{
+    if(c.key===bsCatKey) return bsEdits[bsCatKey]!==undefined?bsEdits[bsCatKey]:s.scores[c.key].q[bsQtab];
+    return s.scores[c.key].q[bsQtab];
+  }).filter(v=>v>0);
+  const g=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):0;
+  document.getElementById('bs-nota').textContent=g;
+}
+function saveSheet(){
+  const s=cur();if(!s)return;
+  if(bsEdits[bsCatKey]!==undefined) s.scores[bsCatKey].q[bsQtab]=bsEdits[bsCatKey];
+  save(); renderAll(); closeSheet();
+  toast('Avaliação salva!');
+  // If all 6 categories evaluated in this quarter, show analysis
+  const ec=evCount(s);
+  if(ec>=6) setTimeout(()=>openAnalysis(),600);
+}
+
+/* ═══════════════════════════════════════════════
+   ANALYSIS MODAL
+═══════════════════════════════════════════════ */
+function anOverlayClick(e){if(e.target===document.getElementById('an-overlay'))closeAnalysis();}
+function closeAnalysis(){document.getElementById('an-overlay').classList.remove('on');}
+
+function catInsight(key, val){
+  const map={
+    postura:{
+      low:'Sua postura e controle ainda estão em desenvolvimento. Foque em manter a base firme e os quadris baixos durante o rolar.',
+      mid:'Base sólida em construção. Trabalhe a antecipação de movimentos e o controle de distância com mais consistência.',
+      high:'Controle e postura bem estabelecidos. Refine a transição entre posições sem perder a estrutura corporal.',
+      elite:'Postura e controle no nível de referência. Seu equilíbrio técnico serve de base para todo o restante do jogo.'
+    },
+    passagem:{
+      low:'Passagem de guarda exige muita prática. Estude os princípios de pressão e manutenção de postura antes de passar.',
+      mid:'Já possui algumas ferramentas de passagem. Foque em criar sistemas — ameaças combinadas que forcem o adversário a reagir.',
+      high:'Bom arsenal de passagem. Trabalhe a leitura do jogo de guarda adversário para escolher a melhor entrada.',
+      elite:'Passagem de guarda precisa e versátil. Continue diversificando entradas para se tornar imprevisível.'
+    },
+    finais:{
+      low:'Finalizações exigem precisão. Por ora, priorize chegar às posições dominantes — as oportunidades virão com a posição.',
+      mid:'Já possui algumas finalizações no repertório. Trabalhe o encadeamento: quando uma não funciona, outra entra.',
+      high:'Bom índice de finalizações. Refine o timing e a mecânica de cada técnica para aumentar a taxa de conclusão.',
+      elite:'Fase de finalização afiada. Expanda para finalizações menos comuns para surpreender adversários mais experientes.'
+    },
+    rasps:{
+      low:'Raspagens requerem timing e leitura. Estude os momentos de desequilíbrio do adversário e explore o movimento de quadril.',
+      mid:'Raspagens funcionais no jogo. Foque em criar combinações — ameaças que forcem reações previsíveis.',
+      high:'Bom jogo de raspagem. Conecte suas raspagens às suas finalizações para criar fluxos contínuos.',
+      elite:'Raspagens eficientes e bem encadeadas. Explore variações de guarda para criar novos ângulos.'
+    },
+    dominio:{
+      low:'Domínio posicional em desenvolvimento. Priorize se manter em posições de vantagem por mais tempo antes de buscar a finalização.',
+      mid:'Controle posicional razoável. Trabalhe a manutenção ativa — mover o adversário dentro da posição, não apenas segurar.',
+      high:'Bom domínio das posições. Aprenda a "contar o tempo" — saber quando forçar e quando reformular a pressão.',
+      elite:'Domínio posicional consistente. Seu controle cria situações de escore e finalização naturalmente.'
+    },
+    fisico:{
+      low:'Base física e mental em construção. Invista em condicionamento aeróbico e gestão do ritmo durante o rolar.',
+      mid:'Condição física em progresso. Treine com atenção ao seu estado mental — a fadiga compromete a técnica mais do que a força.',
+      high:'Boa base física e mental. Trabalhe a recuperação ativa entre rounds para manter a qualidade técnica constante.',
+      elite:'Físico e mental em alta. Sua resistência permite manter a qualidade técnica mesmo em rounds longos.'
+    }
+  };
+  const lvl = val>=90?'elite':val>=55?'high':val>=30?'mid':'low';
+  return map[key]?.[lvl] || '';
+}
+
+function radarInsight(vals){
+  const avg = Math.round(vals.reduce((a,b)=>a+b,0)/vals.filter(v=>v>0).length||0);
+  const max = Math.max(...vals), min = Math.min(...vals.filter(v=>v>0)||[0]);
+  const diff = max - min;
+  if(diff > 40) return {ic:'⚠️', txt:'<strong>Desequilíbrio técnico detectado.</strong> A diferença entre sua melhor e pior categoria é grande. Adversários experientes exploram exatamente essas lacunas — equilibrar o radar deve ser prioridade nos próximos treinos.'};
+  if(diff > 20) return {ic:'📐', txt:'<strong>Radar com variação moderada.</strong> Você tem pontos fortes claros, mas ainda há categorias que precisam de atenção. Um jogo completo exige consistência em todas as frentes.'};
+  return {ic:'✅', txt:'<strong>Perfil técnico equilibrado.</strong> Suas notas são homogêneas — isso indica um desenvolvimento consistente. Continue elevando o patamar de todas as categorias juntas.'};
+}
+
+function openAnalysis(){
+  const s=cur();if(!s)return;
+  const qi=bq(s), g=geral(s), ev=evCats(s);
+  if(!ev.length)return;
+  const vals=CATS.map(c=>s.scores[c.key].q[qi]);
+  const sorted=[...ev].sort((a,b)=>s.scores[b.key].q[qi]-s.scores[a.key].q[qi]);
+  const best=sorted[0], worst=sorted[sorted.length-1];
+  const ri=radarInsight(vals);
+  const qLabel=['Q1 (Jan–Mar)','Q2 (Abr–Jun)','Q3 (Jul–Set)','Q4 (Out–Dez)'][qi];
+
+  const catsHTML=CATS.map(c=>{
+    const v=s.scores[c.key].q[qi];
+    if(!v) return '';
+    return`<div class="an-cat" style="--cc:${c.c}">
+      <div class="an-cat-top">
+        <span class="an-cat-name">${c.label}</span>
+        <span class="an-cat-num">${v}</span>
+      </div>
+      <div class="an-cat-bar-wrap"><div class="an-cat-bar" style="width:0%" data-w="${v}%"></div></div>
+      <div class="an-cat-insight">${catInsight(c.key, v)} <strong style="color:${c.c}">${nivel(v)}</strong></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('an-content').innerHTML=`
+    <div class="an-hero">
+      <div class="an-badge"><span class="an-badge-ic">📊</span><span class="an-badge-txt">Análise ${qLabel}</span></div>
+      <span class="an-geral">${g}</span>
+      <div class="an-nivel">${nivel(g)}</div>
+      <p class="an-intro">
+        ${g>=75?`<strong>${s.name.split(' ')[0]}</strong>, sua avaliação mostra um atleta avançado. Os detalhes abaixo apontam onde o refinamento vai te levar ao próximo nível.`
+        :g>=55?`<strong>${s.name.split(' ')[0]}</strong>, você está num estágio intermediário sólido. Leia a análise abaixo — há oportunidades claras de evolução.`
+        :g>=30?`<strong>${s.name.split(' ')[0]}</strong>, você está construindo sua base técnica. Cada treino conta — a análise abaixo vai te dar direção.`
+        :`<strong>${s.name.split(' ')[0]}</strong>, você está no início da jornada. Use esta análise como mapa — evolução consciente é evolução acelerada.`}
+      </p>
+    </div>
+
+    <div class="an-section">
+      <div class="an-sec-title">Visão geral dos gráficos</div>
+      <div class="an-insight-box">
+        <div class="an-insight-row">
+          <span class="an-insight-ic">${ri.ic}</span>
+          <div class="an-insight-body">${ri.txt}</div>
+        </div>
+        <div class="an-insight-row">
+          <span class="an-insight-ic">🏆</span>
+          <div class="an-insight-body"><strong>Seu ponto mais forte:</strong> ${best.label} com nota <strong style="color:${best.c}">${s.scores[best.key].q[qi]}</strong>. Capitalize nessa qualidade — é sua vantagem competitiva.</div>
+        </div>
+        <div class="an-insight-row">
+          <span class="an-insight-ic">🎯</span>
+          <div class="an-insight-body"><strong>Foco prioritário:</strong> ${worst.label} com nota <strong style="color:#E74C3C">${s.scores[worst.key].q[qi]}</strong>. Dedique ao menos 20% do treino a essa área nas próximas semanas.</div>
+        </div>
+        <div class="an-insight-row">
+          <span class="an-insight-ic">📈</span>
+          <div class="an-insight-body">O <strong>gráfico de evolução trimestral</strong> mostra sua trajetória. Avalie a cada trimestre para ver a linha subir — consistência gera resultado.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="an-section" style="padding-top:0">
+      <div class="an-sec-title">Por categoria</div>
+      <div class="an-cat-row">${catsHTML}</div>
+    </div>
+  `;
+
+  document.getElementById('an-overlay').classList.add('on');
+  // Animate bars after paint
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      document.querySelectorAll('.an-cat-bar').forEach(b=>{
+        b.style.width=b.dataset.w;
+      });
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   PROFILE MODAL
+═══════════════════════════════════════════════ */
+function openProfile(){
+  const s=cur();if(!s)return;
+  document.getElementById('pm-name').value=s.name;
+  document.getElementById('pm-belt').value=s.belt;
+  document.getElementById('pm-grau').value=s.grau||0;
+  document.getElementById('pm-acad').value=s.academy||'';
+  document.getElementById('pm-age').value=s.age||'';
+  const bc=BC[s.belt]||'#888',tc=BT[s.belt]||'#fff';
+  const av=document.getElementById('pm-av');
+  av.style.background=bc; av.style.color=tc;
+  const img=document.getElementById('pm-av-img');
+  const ini=document.getElementById('pm-av-ini');
+  if(s.photo){img.src=s.photo;img.style.display='block';ini.style.display='none';}
+  else{img.style.display='none';ini.style.display='';ini.textContent=inits(s.name);}
+  document.getElementById('pm-overlay').classList.add('on');
+}
+function pmOverlayClick(e){if(e.target===document.getElementById('pm-overlay'))closeProfile();}
+function closeProfile(){document.getElementById('pm-overlay').classList.remove('on');setNav('dash');}
+function pmPhotoChange(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const s=cur();if(!s)return;
+    s.photo=e.target.result; save();
+    const img=document.getElementById('pm-av-img');
+    img.src=s.photo; img.style.display='block';
+    document.getElementById('pm-av-ini').style.display='none';
+    renderAll();
+  };
+  r.readAsDataURL(f);
+}
+function saveProfile(){
+  const s=cur();if(!s)return;
+  const n=document.getElementById('pm-name').value.trim();
+  if(!n)return;
+  s.name=n; s.belt=document.getElementById('pm-belt').value;
+  s.grau=+document.getElementById('pm-grau').value;
+  s.academy=document.getElementById('pm-acad').value.trim();
+  s.age=document.getElementById('pm-age').value;
+  save(); renderAll(); closeProfile();
+  toast('Perfil atualizado!');
+}
+
+/* ═══════════════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════════════ */
+function setNav(id){
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('bn-'+id);
+  if(el)el.classList.add('on');
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+function toast(msg,t=''){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className=t?'on err':'on';
+  clearTimeout(el._t); el._t=setTimeout(()=>el.className='',2400);
+}
+
+
+
+/* ═══════════════════════════════════════════════
+   PWA MANIFEST
+═══════════════════════════════════════════════ */
+(function(){
+  const ico='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#C0392B"/><path d="M8 14L24 6L40 14V42H8V14Z" fill="white" opacity=".9"/><path d="M24 6L11 19L24 26" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 6L37 19L24 26" stroke="#C0392B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="30" width="32" height="5" rx="1.5" fill="#C0392B" opacity=".5"/><rect x="20" y="27" width="8" height="9" rx="1.5" fill="#C0392B" opacity=".6"/><rect x="21.5" y="28.5" width="5" height="6" rx="1" fill="white" opacity=".65"/></svg>';
+  const b64=btoa(ico);
+  // favicon
+  const fav=document.createElement('link');fav.rel='icon';fav.type='image/svg+xml';
+  fav.href='data:image/svg+xml;base64,'+b64;document.head.appendChild(fav);
+  // apple touch icon
+  const atl=document.createElement('link');atl.rel='apple-touch-icon';
+  atl.href='data:image/svg+xml;base64,'+b64;document.head.appendChild(atl);
+  // manifest
+  const mf={name:'Kraken JJB',short_name:'Kraken',description:'Auto Avaliação de Jiu Jitsu',
+    start_url:'.',display:'standalone',background_color:'#08080F',theme_color:'#08080F',
+    orientation:'portrait-primary',
+    icons:[{src:'data:image/svg+xml;base64,'+b64,sizes:'48x48',type:'image/svg+xml',purpose:'any maskable'}]};
+  const bl=new Blob([JSON.stringify(mf)],{type:'application/manifest+json'});
+  const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(bl);
+  document.head.appendChild(ml);
+})();
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+initOb();
+if(students.length&&LS.get('kraken_seen')){
+  cid=students[0].id;
+  if(!LS.get(TUT_KEY)){
+    // Has account but never saw the tutorial slides → show them first
+    showTutorial();
+  } else {
+    showScr('app');
+    renderAll();
+  }
+}
+</script>
+</body>
+</html>
